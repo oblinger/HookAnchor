@@ -1,6 +1,11 @@
 # HookAnchor Release Notes
 What each version changes for you. The complete list is the [changelog](https://github.com/oblinger/HookAnchor/blob/main/CHANGELOG.md).
 
+## 1.5.3
+
+- Every press of the shortcut opens the search window. Now and then one did nothing.
+- `ha --diagnose` reports HookAnchor's own permissions. It used to report the terminal's, and called a healthy install broken.
+
 ## 1.5.2
 
 A packaging release; nothing you use works differently.

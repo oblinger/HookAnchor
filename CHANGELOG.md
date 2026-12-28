@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.3] - 2026-12-28
+
+### Fixed
+- **Hotkey**: a press is no longer lost now and then, leaving the window closed until the next press
+- **`ha --diagnose`** reports the permissions HookAnchor holds, not those of the terminal it runs in, which made a healthy install look broken
+- **`ha --diagnose`** and **`ha --restart`** recognize a downloaded copy that macOS runs from a temporary path
+
 ## [1.5.2] - 2026-12-27
 
 ### Changed
