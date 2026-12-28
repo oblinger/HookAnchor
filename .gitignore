@@ -1,0 +1,9 @@
+# macOS metadata
+.DS_Store
+
+# Vault-path sync metadata (leaks absolute /Users/... paths)
+# These files are dev-machine config; do not commit.
+**/.sync-push-*.json
+
+# Archived files stay on disk, out of git
+Yore/

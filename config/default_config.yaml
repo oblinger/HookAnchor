@@ -1,0 +1,922 @@
+config_version: "1.5.2"
+
+# HookAnchor Configuration — SHIPPED INSTALL DEFAULT
+# Main configuration file for both popup app and launcher system.
+#
+# This is the config a fresh install starts from (packaged into the app bundle as
+# Resources/dist_config.yaml by `just package-beta`) and the config the test suite
+# materializes into its isolated $HOME. Keep it machine-neutral: no personal vault
+# paths, no dev-machine switches. Personal customization belongs in your own
+# ~/.config/hookanchor/config.yaml, never here.
+
+
+
+# =================================================================
+# POPUP SETTINGS
+# =================================================================
+popup_settings:
+
+  # --- Display ---
+  max_rows:               25           # Max number of rows in the list of matching commands
+  max_columns:            4            # Max columns in list of matching commands
+  max_characters:         30           # Maximum characters for command names before truncation
+  word_separators:        " ._-!"      # Word separator chars for submenus and command merging
+  max_window_size:        "1700x1100"  # Maximum size for dialogs and popups in "widthxheight" format
+  default_window_size:    "600x120"    # Default popup window size in "widthxheight" format
+  merge_similar:          false         # BROKEN - causes menu to not work right, needs fixing
+  listed_actions: >
+    alias,app,console,doc,edit,folder,insert,markdown,text,tmux,
+    1pass,contact,notion,obs_url,slack,
+    url,brave,chrome,firefox,safari,work
+
+  # --- Behavior ---
+  global_hotkey:          "Option+Space"  # Global hotkey to show popup (e.g., "Option+Space", "Command+Shift+Space", "Option+`")
+  idle_timeout_seconds:   60           # Hide popup after this many seconds of inactivity
+  countdown_seconds:      5            # Seconds for grabber countdown (default: 5)
+  anchor_timeout_seconds: 3600         # Seconds to remember last executed anchor
+  run_in_background:      true         # Keep app running in background for instant popup
+  show_popup_on_startup:  false        # Show popup window when app launches (false = run silently in background)
+  preferred_anchor:       "markdown"   # Preferred action type when multiple anchors exist for same anchor
+
+  # --- Rename behavior ---
+  rename_doc:             true         # Rename document files when command name changes
+  rename_folder:          true         # Rename anchor folders when command name changes
+  rename_anchor:           true         # Update anchor names and commands when anchor is renamed
+  rename_prefix:          true         # Update command prefixes when prefix command is renamed
+
+  # --- System ---
+  skip_permissions_check: false        # Prompt for macOS Accessibility permission on first run
+  show_command_server_terminal: false   # Show Terminal window for command server (inherits Terminal's Accessibility permission)
+  verbose_logging:        false        # Controls if detailed logging messages added to the log
+  max_log_file_size:      10000000     # Maximum log file size in bytes (10MB) before clearing
+  # Developer mode - controls build verification behavior
+  # Options:
+  #   "true"  - Always enable developer mode (build verification active)
+  #   "false" - Always disable developer mode (skip build verification)
+  #   "hostname" - Enable only on machines matching this hostname (e.g., "my-macbook.local")
+  developer_mode:         "false"       # Build verification off for installed builds
+
+
+# =================================================================
+# LAUNCHER SETTINGS
+# =================================================================
+launcher_settings:
+  js_timeout_ms:          5000         # Max milliseconds allows for a js command execution
+  obsidian_app_name:      "Obsidian"   # Obisidian app name
+  tmux_startup_command:   ""           # Command to run in tmux session after activation (empty = none)
+
+
+# =================================================================
+# HISTORY VIEWER SETTINGS
+# =================================================================
+# Settings specific to the history viewer GUI
+
+history_viewer:
+  # Display settings
+  viewable_history_limit: 50000      # Max history entries to load
+  tree_sidebar_width: 250            # Tree sidebar width in pixels
+  tree_sidebar_min_width: 50         # Minimum sidebar width in pixels
+  tree_indent_pixels: 10             # Indent per tree level in pixels
+  tree_show_guides: true             # Show tree indent guide lines
+  peek_on_hover: true                # Show history on hover
+
+  # Keyboard shortcuts
+  key_bindings:
+    edit_selection: ";"              # Key to edit the selected command in history viewer
+
+
+# =================================================================
+# SCANNER SETTINGS
+# =================================================================
+scanner_settings:
+  anchor_tree_root:       "~/anchors"
+  delete_broken_aliases:  true
+  auto_reanchor:          true          # Re-parent commands when a new anchor is created under their folder
+  scan_interval_seconds:  600
+  shallow_poll_seconds:   60            # Seconds between polls of each shallow scan root (a scan: entry not ending in /**)
+  # The folders HookAnchor scans, watches and polls live in ~/.config/anchor/config.yaml
+  # (scan:, an ordered glob list; `!` excludes) — seeded from default_anchor_config.yaml.
+  probe_tcc_folders:      false  # true: stat paths under ~/Documents, ~/Desktop, ~/Downloads, ~/Pictures, ~/Movies, ~/Music, /Volumes (macOS asks once); false: use them as written, never prompt
+  max_commands:           10000         # Raise if your working set exceeds this
+  anchor_page_depth:      0             # 0 = off. N = seed an anchor page into every page-less folder up to N levels below each .anchor root (1 = the root and its children). A dialog lists the folders before the first write; Cancel resets this to 0.
+  doc_file_extensions:    "pdf,doc,docx,xls,xlsx,ppt,pptx,txt,rtf,pages,numbers,csv,html,htm,key"
+  display_file_extensions: "pdf,doc,docx,xls,xlsx,ppt,pptx,txt,rtf,pages,numbers,csv,html,htm,md"
+
+  # Cloud document scanning
+  cloud_scan_roots:
+    - type:               notion
+      limit:              0            # Number of pages to scan (0 = disabled, max recommended: 100)
+      incremental:        false        # Only scan changed pages since last scan (default: false)
+      root:               ""           # Leave empty to scan all accessible pages, or specify page/workspace ID
+      api_key: ""                      # Notion API key (starts with ntn_ or secret_)
+
+
+# =================================================================
+# SLUG TREE — symlinks for shell tab-completion
+# =================================================================
+# One folder per anchor slug, one symlink per hook whose arg is an existing
+# absolute path: `open ~/slug/ANC/109<Tab>`. Kept in step by the daemon; works
+# with the daemon down. Turning it off leaves an existing tree in place.
+slug_tree:
+  enabled:                false
+  path:                   "~/slug"
+
+
+# =================================================================
+# ELECTRIC ANCHOR SETTINGS
+# =================================================================
+electric:
+  max_characters:         5000       # Max bytes to scan for triggers in anchor files
+  page_width:             120        # Target line width for word-wrapping link blocks
+  line_width_tolerance:   20         # Allow lines to exceed page_width by this many chars
+  redirect_indicator:     '\A(\s*\n)*(\([Ss]ee )?\[\[([^\]]+)\]\]\)?'  # Regex to detect redirect files
+  prefer_wiki_links:      true       # Use [[wiki links]] instead of ha:// URLs
+  heal_relative_links:    true       # Re-point a relative markdown link whose target is gone at the one file in the vault with its basename
+  description_sync:       false      # Copy a page's frontmatter description into dispatch-table cells, and an edited cell back into the store and frontmatter. Off: cells are plain text owned by their page.
+  mark_broken_links:        true   # Wrap broken [[links]] in ~~strikethrough~~ in user text
+  direct_children_only:     true   # Exclude indirect descendants (children of child anchors) from lists
+
+  # Declared hooks (off by default): an anchor's non-file hooks live in the `hooks:`
+  # key of its `.anchor`, the map being the source of truth.
+  # hooks:
+  #   enabled: true
+  #   delete_tripwire: 3                   # a load deleting more than this is refused
+  #   fallback_anchor: CTL                 # takes a new hook whose parent is no anchor;
+  #                                        # unset, such a create fails
+
+  # Triggers define regex patterns that identify managed sections in anchor files.
+  # Each trigger has a type (breadcrumb, link_block, link_list, broken_links, terminator)
+  # and a regex pattern. link_list triggers also have an item template.
+  triggers:
+    - type: breadcrumb
+      trigger: "^:>>"
+
+    - type: link_block
+      trigger: "^Other links:"
+
+    - type: link_list
+      trigger: '^\.\s__\s\.'
+      item: "{smart_link} - {description}"
+
+    - type: link_list
+      trigger: '^\.\s--\s\.'
+      item: "{smart_link} - {description}"
+      match: "^[^0-9]"
+
+    - type: link_list
+      trigger: '^\.\s==\s\.'
+      item: "{smart_link} - {description}"
+      match: "^[0-9]"
+      reverse: true
+
+    - type: link_list
+      trigger: '^:->'
+      item: "{smart_link}"
+      match: "^[^0-9]"
+      separator: ", "
+
+    - type: link_list
+      trigger: '^:=>'
+      item: "{smart_link}"
+      match: "^[0-9]"
+      reverse: true
+      separator: ", "
+
+    - type: link_list
+      trigger: '^\|\s*\.\s__\s\.\s*\|.*\n\|[-| ]+\|'
+      item: "| {smart_link} | {description} |"
+
+    - type: link_list
+      trigger: '^\|\s*\.\s--\s\.\s*\|.*\n\|[-| ]+\|'
+      item: "| {smart_link} | {description} |"
+      match: "^[^0-9]"
+
+    - type: link_list
+      trigger: '^\|\s*\.\s==\s\.\s*\|.*\n\|[-| ]+\|'
+      item: "| {smart_link} | {description} |"
+      match: "^[0-9]"
+      reverse: true
+
+    # $ ls — list files in anchor folder
+    - type: file_list
+      trigger: '^\$\sls'
+      item: "{name}"
+      display_file_extensions: "pdf,doc,docx,xls,xlsx,ppt,pptx,txt,rtf,pages,numbers,csv,html,htm" # File extensions to display in prefix menu file lists
+
+
+    - type: broken_links
+      trigger: "^Broken links:"
+
+    # Table-form masthead. Accepted ONLY as the first cell of a table row —
+    # enforced in code (triggers.rs), not here, because the match span must stay
+    # exactly the initiator token for the downstream name extraction.
+    - type: dispatch
+      trigger: '-\[\[[^\]]+\]\]-'
+
+    # Markdown-form masthead: `-[Name](own-file.md)-`, the identity
+    # cell of a page in a vault that takes no wiki links (a repo's doc/ vault).
+    - type: dispatch
+      trigger: '-\[[^\]\[]+\]\([^()]*\)-'
+
+    # Bare (list-form) initiator. Deliberately un-typeable by accident: two
+    # space-separated equals, a space either side of the wiki link, and no
+    # leading whitespace on the line.
+    - type: dispatch
+      trigger: '^= = \[\[[^\]]+\]\] = ='
+
+    - type: terminator
+      trigger: '^\s*\n\s*\n\s*\n'
+
+  dispatch:
+    group_threshold: 8
+    trailing_separator: true   # User override (default false): keep trailing separator so editing/appending entries is one-keystroke easier
+    # How far the `...` catch-all scans before deciding a child is already
+    # linked and may be left out of the row. The dispatch table's own rows above
+    # the separator are always consulted (that dedup is what stops a child
+    # appearing twice in one table); this key only controls how far past the
+    # table the scan reaches.
+    #   all-links        every direct child, even one already pinned in a row above
+    #   not-in-dispatch  every direct child not already in the table itself   <-- set
+    #   not-in-document  also skip any child linked anywhere in the prose (code default,
+    #                    and the behavior before this key existed)
+    catchall_scope: not-in-dispatch
+
+
+# =================================================================
+# ACTIONS & TEMPLATES
+# =================================================================
+
+# Action settings — default template selection
+action_settings:
+  default_anchor_template:     "child_create_default"  # Template to use when active anchor exists but no template found in hierarchy
+  default_no_anchor_template:  "child_create_default"  # Template to use when no active anchor is set
+
+# KEY USAGE
+#
+# ALL     ` tab - = [ ] \ ; ' , . /
+# BARE      tab -
+
+# Action definitions — templates, keyboard actions, command actions
+# Each action has a 'type' that determines its behavior, and can optionally
+# be bound to a keyboard key via the 'key' field.  (See configuration reference for available commands.)
+actions:
+
+
+  # =================================================================
+  # SPECIALIZED TEMPLATE ACTIONS - Specialized for use in a single stream
+  # =================================================================
+
+
+
+
+
+
+
+
+
+
+
+  # =================================================================
+  # GENERAL TEMPLATE ACTIONS - For creating new commands & files
+  # =================================================================
+
+  child_create_default:
+    description: "Default template - creates markdown in same folder as the last command"
+    action_type: template
+    key: "!"
+    edit: true
+    validate_last_executed_folder: true
+    operations:
+      - type: create
+        file: "{{last_executed.folder}}/{{input}}.md"
+        contents: ""
+      - type: command
+        name: "{{input}}"
+        action: "markdown"
+        arg: "{{last_executed.folder}}/{{input}}.md"
+        anchor: "{{last_executed.name}}"
+      - type: clip
+        contents: '[[{{input}}]] '
+
+  create_sub_anchor:
+    description: "Creates an anchor sub-FOLDER under last executed command's folder"
+    action_type: template
+    key: "Cmd+F"
+    edit: true
+    validate_last_executed_folder: true
+    operations:
+      - type: create
+        file: "{{last_executed.folder}}/{{input}}/{{input}}.md"
+        contents: "|!|"
+      - type: command
+        name: "{{input}}"
+        action: "markdown"
+        arg: "{{last_executed.folder}}/{{input}}/{{input}}.md"
+        anchor: "{{last_executed.name}}"
+        flags: "A"
+
+  child_dated_markdown:
+    description: "Dated .md in current folder"
+    action_type: template
+    key: "Cmd+D"
+    edit: true
+    operations:
+      - type: create
+        file: "{{last_executed.folder}}/{{date.year}}-{{date.month}}-{{date.day}} {{input}}.md"
+        contents: ""
+      - type: command
+        name: "{{date.year}}-{{date.month}}-{{date.day}} {{input}}"
+        action: "markdown"
+        arg: "{{last_executed.folder}}/{{date.year}}-{{date.month}}-{{date.day}} {{input}}.md"
+        anchor: "{{last_executed.name}}"
+
+  child_dated_folder:
+    description: "Dated subfolder with anchor doc inside"
+    action_type: template
+    key: "Cmd+Shift+D"
+    edit: true
+    operations:
+      - type: create
+        file: "{{last_executed.folder}}/{{date.year}}-{{date.month}}-{{date.day}} {{input}}/{{date.year}}-{{date.month}}-{{date.day}} {{input}}.md"
+        contents: "|!|"
+      - type: command
+        name: "{{date.year}}-{{date.month}}-{{date.day}} {{input}}"
+        action: "markdown"
+        arg: "{{last_executed.folder}}/{{date.year}}-{{date.month}}-{{date.day}} {{input}}/{{date.year}}-{{date.month}}-{{date.day}} {{input}}.md"
+        anchor: "{{last_executed.name}}"
+        flags: "A"
+
+  child_year_folder:
+    description: "Creates a new subfolder with a YYYY prefix and adds to parent table"
+    action_type: template
+    key: "Cmd+Y"
+    edit: true
+    operations:
+      - type: create
+        file: "{{last_executed.folder}}/{{date.year}} {{input}}/{{date.year}} {{input}}.md"
+        contents: "|!|"
+      - type: command
+        name: "{{date.year}} {{input}}"
+        action: "markdown"
+        arg: "{{last_executed.folder}}/{{date.year}} {{input}}/{{date.year}} {{input}}.md"
+        flags: "A"
+      - type: append
+        file: "{{last_executed.folder}}/{{last_executed.name}}.md"
+        after: "|------"
+        contents: "| {{date.year}}-{{date.month}} | [[{{date.year}} {{input}}]] | Active |"
+
+  sibling_year_markdown:
+    description: "Creates year-prefixed markdown in the ANCHOR's folder (no subfolder)"
+    action_type: template
+    key: "Cmd+Shift+Y"
+    edit: true
+    operations:
+      - type: create
+        file: "{{last_anchor.folder}}/{{date.year}} {{input}}.md"
+        contents: ""
+      - type: command
+        name: "{{date.year}} {{input}}"
+        action: "markdown"
+        arg: "{{last_anchor.folder}}/{{date.year}} {{input}}.md"
+        anchor: "{{last_anchor.name}}"
+
+
+  # =================================================================
+  # TEMPLATE ACTIONS - For creating new commands & files
+  # =================================================================
+
+  kb_create_child:
+    description: "Create child command using anchor's template action"
+    action_type: template
+    key: "+"
+    lookup_anchor_template: true
+    operations: []
+
+  grab:
+    description: "Capture window/app after 5 second countdown & create command"
+    action_type: template
+    key: "*"
+    grab: 5
+    edit: true
+    operations:
+      - type: command
+        name: "{{input}}"
+        action: "{{grabbed.action}}"
+        arg: "{{grabbed.arg}}"
+
+  edit_selection:
+    description: "Edit currently selected command"
+    action_type: template
+    key: "'"
+    edit: true
+    use_existing: true
+    operations:
+      - type: command
+        name: "{{selected.name}}"
+        action: "{{selected.action}}"
+        arg: "{{selected.arg}}"
+        anchor: "{{selected.anchor}}"
+        flags: "{{selected.flags}}"
+
+  edit_input:
+    description: "Edit command from current input"
+    action_type: template
+    key: "="
+    edit: true
+    use_existing: true
+    operations:
+      - type: command
+        name: "{{raw_input}}"
+        action: ""
+        arg: ""
+
+  wrap_file:
+    description: "Wrap file into folder with same name and make anchor"
+    action_type: wrap
+    key: "Cmd+W"
+    # ctx.selected is automatically populated from the selected command
+    # No need for template expansion - JS actions access ctx.selected.name, ctx.selected.arg, etc.
+
+  create_alias:
+    description: "Create alias to last executed command"
+    action_type: template
+    key: ">"
+    edit: true
+    operations:
+      - type: command
+        name: "{{input}}"
+        action: "alias"
+        arg: "{{last_executed.name}}"
+
+
+
+  # =================================================================
+  # POPUP KEYBOARD ACTIONS - Keyboard shortcuts for popup control
+  # =================================================================
+
+  kb_show_history_viewer:
+    description: "Show history viewer"
+    action_type: popup
+    key: "`"
+    popup_action: show_history_viewer
+    close_popup: true
+
+  kb_activate_anchor:
+    description: "Activate anchor from input text"
+    action_type: popup
+    key: ","
+    popup_action: activate_anchor
+    close_popup: false
+
+  kb_navigate_up_hierarchy:
+    description: "Navigate up to parent anchor in hierarchy"
+    action_type: popup
+    key: "\\"
+    popup_action: navigate_up_hierarchy
+    close_popup: false
+
+  kb_navigate_up_hierarchy_bracket:
+    description: "Navigate up to parent anchor in hierarchy (left bracket)"
+    action_type: popup
+    key: "["
+    popup_action: navigate_up_hierarchy
+    close_popup: false
+
+  kb_navigate_down_hierarchy:
+    description: "Navigate down into selected anchor submenu"
+    action_type: popup
+    key: "]"
+    popup_action: navigate_down_hierarchy
+    close_popup: false
+
+  kb_show_folder:
+    description: "Launch first folder matching search"
+    action_type: popup
+    key: "/"
+    popup_action: show_folder
+    close_popup: true
+
+  kb_show_keys:
+    description: "Show keyboard shortcuts"
+    action_type: popup
+    key: "?"
+    popup_action: show_keys
+    close_popup: false
+
+  kb_open_user_guide:
+    description: "Open User Guide (HTML documentation)"
+    action_type: cmd
+    key: "Cmd+/"
+    arg: "open /Applications/HookAnchor.app/Contents/Resources/USER_GUIDE.html"
+    close_popup: false
+
+  kb_execute:
+    description: "Execute selected command"
+    action_type: popup
+    key: "enter"
+    popup_action: execute_command
+    close_popup: true
+
+  kb_exit_app:
+    description: "Close the popup"
+    action_type: popup
+    key: "escape"
+    popup_action: exit
+    close_popup: true
+
+  kb_navigate_down:
+    description: "Move selection down"
+    action_type: popup
+    key: "arrowdown"
+    popup_action: navigate
+    dx: 0
+    dy: 1
+    close_popup: false
+
+  kb_navigate_up:
+    description: "Move selection up"
+    action_type: popup
+    key: "arrowup"
+    popup_action: navigate
+    dx: 0
+    dy: -1
+    close_popup: false
+
+  kb_navigate_left:
+    description: "Move selection left (multi-column)"
+    action_type: popup
+    key: "arrowleft"
+    popup_action: navigate
+    dx: -1
+    dy: 0
+    close_popup: false
+
+  kb_navigate_right:
+    description: "Move selection right (multi-column)"
+    action_type: popup
+    key: "arrowright"
+    popup_action: navigate
+    dx: 1
+    dy: 0
+    close_popup: false
+
+  kb_force_reload:
+    description: "Reload: restart servers (no rescan)"
+    action_type: popup
+    key: "Cmd+B"
+    popup_action: force_load
+    close_popup: false
+
+  kb_force_rebuild:
+    description: "Rebuild: restart servers + rescan filesystem"
+    action_type: popup
+    key: "Cmd+Shift+B"
+    popup_action: force_rebuild
+    close_popup: false
+
+  clear_log:
+    description: "Truncate today's HookAnchor log for debugging"
+    action_type: shell
+    command: "truncate -s 0 ~/.config/hookanchor/hookanchor-$(date -u +%F).jsonl"
+    key: "Cmd+E"
+
+  kb_toggle_show_files:
+    description: "Toggle SHOW files in the prefix menu"
+    action_type: popup
+    key: "Cmd+S"
+    popup_action: toggle_show_files
+    close_popup: false
+
+  kb_tmux:
+    description: "Activate TMUX session for selected folder/anchor"
+    action_type: popup
+    key: ";"
+    popup_action: tmux
+    close_popup: true
+
+  # JavaScript TMUX activation - Alternative version for testing
+  activate_tmux_js:
+    description: "Activate TMUX session for selected anchor (JavaScript version)"
+    action_type: activate_tmux
+
+  # Test JavaScript error reporting
+  test_js_error:
+    description: "Test JavaScript error reporting"
+    action_type: test_error
+
+  # Test available JavaScript builtins
+  test_builtins:
+    description: "Test available JavaScript builtins"
+    action_type: test_builtins
+
+  show_contact:
+    description: "Show contact for selected command (strips @ prefix)"
+    action_type: popup
+    key: "Cmd+Shift+2"
+    popup_action: show_contact
+    search: "{{command}}"
+    close_popup: true
+
+
+
+  # =================================================================
+  # COMMAND ACTIONS - Actions used by commands in commands.txt
+  # =================================================================
+  # These define how specific command actions work.
+  # Commands reference these by name in their action field.
+
+  # Browser actions
+  chrome:
+    description: "Open URL in Google Chrome"
+    action_type: open_url
+    arg_type: url
+    browser: "Google Chrome"
+    url: "{{arg}}"
+
+  safari:
+    description: "Open URL in Safari"
+    action_type: "open_url"
+    arg_type: url
+    browser: "Safari"
+    url: "{{arg}}"
+
+  brave:
+    description: "Open URL in Brave Browser"
+    action_type: open_url
+    arg_type: url
+    browser: "Brave Browser"
+    url: "{{arg}}"
+
+  firefox:
+    description: "Open URL in Firefox"
+    action_type: open_url
+    arg_type: url
+    browser: "Firefox"
+    url: "{{arg}}"
+
+  work:
+    description: "Open URL in work browser (Chrome Beta)"
+    action_type: open_url
+    arg_type: url
+    browser: "Google Chrome Beta"
+    url: "{{arg}}"
+
+  # Application actions
+  notion:
+    description: "Open Notion page"
+    action_type: open_url
+    arg_type: url
+    url: "{{arg}}"
+
+  obs_url:
+    description: "Open Obsidian URL"
+    action_type: app
+    arg_type: url
+    app: "Obsidian"
+    arg: "{{arg}}"
+
+  contact:
+    description: "Search for contact in Contacts app"
+    action_type: contact
+
+  # Generic actions
+  app:
+    description: "Launch application by name"
+    action_type: app
+    app: "{{arg}}"
+
+  url:
+    description: "Open URL in default browser"
+    action_type: open_url
+    arg_type: url
+    url: "{{arg}}"
+
+  doc:
+    description: "Open document with default application"
+    action_type: open_file
+    arg_type: file
+
+  console:
+    description: "Execute command in terminal window"
+    action_type: console
+
+  # Specialized actions (complex logic implemented in JavaScript)
+  folder:
+    description: "Open folder - handles relative and absolute paths"
+    action_type: folder
+    arg_type: folder
+
+  cmd:
+    description: "Execute command - handles windowed (W flag) execution"
+    action_type: cmd
+
+  markdown:
+    description: "Open markdown file in Obsidian or default editor"
+    action_type: markdown
+    arg_type: file
+
+  text:
+    description: "Type text file contents into active application"
+    action_type: text
+    arg_type: file
+    # delay: 1.0  # Optional: seconds to wait before typing (default: 1.0)
+
+  1pass:
+    description: "Search and fill from 1Password"
+    action_type: 1pass
+
+  slack:
+    description: "Navigate to Slack channel"
+    action_type: slack
+
+  rescan:
+    description: "Force rescan of markdown files"
+    action_type: popup
+    popup_action: force_rebuild
+
+  tmux:
+    description: "Activate TMUX session for selected anchor"
+    action_type: activate_tmux
+    arg_type: folder
+
+  # Alias action (special case - references other commands)
+  alias:
+    action_type: alias
+    description: "Create alias to another command"
+    target: "{{arg}}"
+
+
+  # =================================================================
+  # TEST ACTIONS - For testing the unified actions system
+  # =================================================================
+
+  test_url:
+    action_type: open_url
+    description: "Test opening URL"
+    url: "https://github.com"
+
+  test_folder:
+    action_type: open_folder
+    description: "Test opening folder"
+    path: "/tmp"
+
+  test_template:
+    action_type: template
+    description: "Test template action"
+    operations:
+      - type: create
+        file: "/tmp/test_{{input}}.txt"
+        contents: |
+          Test file for {{input}}
+          Created at {{date.year}}-{{date.month}}-{{date.day}}
+      - type: command
+        name: "Test {{input}}"
+        action: "test"
+        arg: "/tmp/test_{{input}}.txt"
+        anchor: "Test"
+
+  # Example: Text action with custom delay
+  # You can create custom text actions with specific delays
+  text_slow:
+    action_type: text
+    description: "Type text with 2 second delay"
+    delay: 2.0  # Wait 2 seconds before typing
+
+  text_fast:
+    action_type: text
+    description: "Type text with 0.5 second delay"
+    delay: 0.5  # Wait only 0.5 seconds before typing
+
+
+# =================================================================
+# GRABBER RULES
+# =================================================================
+# Rules for capturing application context and creating new commands
+
+grabber_rules:
+- {"name": "Chrome URL", "action": "chrome", "group": "Web",
+  "matcher": "bundleId === 'com.google.Chrome' && props.url ? props.url : null"}
+- name: Safari URL
+  matcher: 'bundleId === ''com.apple.Safari'' && props.url ? props.url : null'
+  action: safari
+  group: Web
+- name: Brave URL
+  matcher: 'bundleId === ''com.brave.Browser'' && props.url ? props.url : null'
+  action: brave
+  group: Web
+- name: Firefox URL
+  matcher: 'bundleId === ''org.mozilla.firefox'' && props.url ? props.url : null'
+  action: firefox
+  group: Web
+- name: Chrome Beta URL
+  matcher: 'bundleId === ''com.google.Chrome.beta'' && props.url ? props.url : null'
+  action: work
+  group: Work
+- name: Finder Markdown
+  matcher: 'bundleId === ''com.apple.finder'' && props.selection && props.recommendedAction === ''markdown'' ? props.selection
+    : null'
+  action: markdown
+  group: Files
+- name: Finder Selected Folder
+  matcher: 'bundleId === ''com.apple.finder'' && props.selection && props.recommendedAction === ''folder'' ? props.selection
+    : null'
+  action: folder
+  group: Dir
+- name: Finder Selected File
+  matcher: 'bundleId === ''com.apple.finder'' && props.selection && props.recommendedAction !== ''folder'' ? props.selection
+    : null'
+  action: doc
+  group: Doc
+- name: Finder Path
+  matcher: 'bundleId === ''com.apple.finder'' && !props.selection && props.path ? props.path : null'
+  action: folder
+  group: Dir
+- name: VS Code File
+  matcher: 'bundleId === ''com.microsoft.VSCode'' && title && !title.includes(''Welcome'') ? title.split('' — '')[0] : null'
+  action: doc
+  group: Code
+- name: Xcode Project
+  matcher: 'bundleId === ''com.apple.dt.Xcode'' && title ? title.split('' — '')[0] : null'
+  action: doc
+  group: Code
+- name: Sublime Text File
+  matcher: 'bundleId === ''com.sublimetext.4'' && title && title !== ''Sublime Text'' ? title.split('' • '')[0] : null'
+  action: doc
+  group: Code
+- name: TextEdit Document
+  matcher: 'bundleId === ''com.apple.TextEdit'' && title && title !== ''TextEdit'' ? title : null'
+  action: doc
+  group: Documents
+- name: Obsidian Note
+  matcher: 'bundleId === ''md.obsidian'' && props.url ? props.url : null'
+  action: obs_url
+  group: Notes
+- name: Notion Page
+  matcher: 'bundleId === ''notion.id'' ? (props.url || "") : null'
+  action: notion
+  group: Notes
+- name: Bear Note
+  matcher: 'bundleId === ''net.shinyfrog.bear'' && title && title !== ''Bear'' ? title : null'
+  action: doc
+  group: Notes
+- name: 1Password Item
+  matcher: 'bundleId.includes(''1password'') && title && !title.includes(''1Password'') ? title.split('' — '')[0] : null'
+  action: 1pass
+  group: Security
+- name: Terminal Session
+  matcher: 'bundleId === ''com.apple.Terminal'' && title && title !== ''Terminal'' ? title : null'
+  action: cmd
+  group: Terminal
+- name: iTerm2 Session
+  matcher: 'bundleId === ''com.googlecode.iterm2'' && title ? title.split('' — '')[0] : null'
+  action: cmd
+  group: Terminal
+- name: Tmux Session
+  matcher: 'title && title.includes(''tmux'') ? title.match(/tmux\[(\w+)\]/)?.[1] : null'
+  action: cmd
+  group: Terminal
+- name: Slack Channel
+  matcher: 'bundleId === ''com.tinyspeck.slackmacgap'' && props.channel ? props.channel : null'
+  action: slack
+  group: Slack
+- name: Discord Server
+  matcher: 'bundleId === ''com.hnc.Discord'' && title && !title.includes(''Discord'') ? title : null'
+  action: app
+  group: Communication
+- name: Zoom Meeting
+  matcher: 'bundleId === ''us.zoom.xos'' && title && title.includes(''Zoom Meeting'') ? ''Zoom Meeting'' : null'
+  action: app
+  group: Meetings
+- name: Photoshop Document
+  matcher: 'bundleId === ''com.adobe.Photoshop'' && title && !title.includes(''Adobe Photoshop'') ? title.split('' @ '')[0]
+    : null'
+  action: doc
+  group: Design
+- name: Figma File
+  matcher: 'bundleId === ''com.figma.Desktop'' && title && !title.includes(''Figma'') ? title.split('' – '')[0] : null'
+  action: doc
+  group: Design
+- name: Sketch Document
+  matcher: 'bundleId === ''com.bohemiancoding.sketch3'' && title && !title.includes(''Sketch'') ? title : null'
+  action: doc
+  group: Design
+- name: Activity Monitor Process
+  matcher: 'bundleId === ''com.apple.ActivityMonitor'' && title && title !== ''Activity Monitor'' ? title : null'
+  action: app
+  group: System
+- name: Console Log
+  matcher: 'bundleId === ''com.apple.Console'' && title && title !== ''Console'' ? title : null'
+  action: app
+  group: System
+- name: System Preferences
+  matcher: 'bundleId === ''com.apple.systempreferences'' && title && title !== ''System Preferences'' ? title : null'
+  action: app
+  group: System
+- name: Test Command
+  matcher: 'false'
+  action: cmd
+  group: Test
+# - name: Application Launcher
+#   matcher: 'app && app.length > 0 ? app : null'
+#   action: app
+#   group: Apps
