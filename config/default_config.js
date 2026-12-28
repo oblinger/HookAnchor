@@ -1,4 +1,4 @@
-// Version: 1.5.3
+// Version: 1.5.4
 // HookAnchor Default JavaScript Configuration
 //
 // This file contains JavaScript functions used by HookAnchor actions.

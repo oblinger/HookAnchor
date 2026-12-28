@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.4] - 2026-12-28
+
+### Fixed
+- **Grab**: the command editor that opens after a grab has the keyboard, so Return saves; it went to the app you had clicked
+- **Rename**: a rename confirmed with OK runs at once; it waited until you next touched the HookAnchor window
+
+### Changed
+- **Anchors**: a `parents:` key in an anchor lists all of its parents and replaces the folder above it; `parents: []` is no parent; the `!fs` token is retired
+
 ## [1.5.3] - 2026-12-28
 
 ### Fixed

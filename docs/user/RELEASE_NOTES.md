@@ -1,6 +1,11 @@
 # HookAnchor Release Notes
 What each version changes for you. The complete list is the [changelog](https://github.com/oblinger/HookAnchor/blob/main/CHANGELOG.md).
 
+## 1.5.4
+
+- After you grab a window or a page, Return saves the new command. It used to go to the app you had clicked.
+- A rename you confirm with OK happens at once.
+
 ## 1.5.3
 
 - Every press of the shortcut opens the search window. Now and then one did nothing.
